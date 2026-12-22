@@ -1,0 +1,1626 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Last Lockup — Meridian Clock Museum</title>
+<style>
+  :root{
+    --ink:#f3e9d2;
+    --ink-dim:#c9b896;
+    --night:#0d1020;
+    --panel:#191d33;
+    --panel-2:#212741;
+    --line:#3d4468;
+    --brass:#d9a441;
+    --brass-2:#f2c96b;
+    --teal:#57c7b8;
+    --rose:#e07a6a;
+    --good:#8fd18a;
+    --shadow:0 18px 50px rgba(0,0,0,.55);
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    min-height:100vh;
+    background:
+      radial-gradient(1100px 520px at 50% -10%, #2b3260 0%, transparent 60%),
+      radial-gradient(800px 500px at 90% 110%, #173a3a 0%, transparent 55%),
+      var(--night);
+    color:var(--ink);
+    font-family:Georgia,"Times New Roman",serif;
+    padding:18px;
+  }
+  button{
+    font-family:inherit;
+    cursor:pointer;
+  }
+  button:focus-visible,
+  input:focus-visible{
+    outline:3px solid var(--teal);
+    outline-offset:2px;
+  }
+  .wrap{
+    max-width:1180px;
+    margin:0 auto;
+  }
+  header.top{
+    display:flex;
+    flex-wrap:wrap;
+    gap:12px;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:14px;
+  }
+  .title h1{
+    margin:0;
+    font-size:clamp(28px,4.4vw,46px);
+    letter-spacing:.04em;
+    color:var(--brass-2);
+    text-shadow:0 3px 0 rgba(0,0,0,.45);
+  }
+  .title p{
+    margin:2px 0 0;
+    color:var(--ink-dim);
+    font-style:italic;
+  }
+  .hud{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    align-items:center;
+  }
+  .chip{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:999px;
+    padding:8px 14px;
+    font-size:15px;
+    min-width:96px;
+    text-align:center;
+  }
+  .chip b{color:var(--brass-2)}
+  .hud button,
+  .btn{
+    background:linear-gradient(180deg,var(--panel-2),var(--panel));
+    color:var(--ink);
+    border:1px solid var(--line);
+    border-radius:999px;
+    padding:9px 16px;
+    font-size:15px;
+    transition:transform .12s ease,border-color .12s ease,background .12s ease;
+  }
+  .hud button:hover,
+  .btn:hover{
+    border-color:var(--brass);
+    transform:translateY(-1px);
+  }
+  .btn.primary{
+    background:linear-gradient(180deg,var(--brass-2),var(--brass));
+    color:#2a1c05;
+    border-color:#8a631c;
+    font-weight:bold;
+  }
+  .btn:disabled{
+    opacity:.45;
+    cursor:not-allowed;
+    transform:none;
+  }
+  nav.rooms{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    margin-bottom:12px;
+  }
+  nav.rooms button{
+    flex:1 1 160px;
+    padding:12px;
+    border-radius:12px;
+    border:1px solid var(--line);
+    background:var(--panel);
+    color:var(--ink-dim);
+    font-size:17px;
+    letter-spacing:.03em;
+  }
+  nav.rooms button[aria-current="true"]{
+    background:linear-gradient(180deg,#3a2f16,#2a2110);
+    color:var(--brass-2);
+    border-color:var(--brass);
+  }
+  nav.rooms button .lock{font-size:13px;display:block;margin-top:2px}
+  .layout{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) 330px;
+    gap:14px;
+    align-items:start;
+  }
+  @media (max-width:900px){
+    .layout{grid-template-columns:1fr}
+    body{padding:10px}
+  }
+  .scene-card{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    overflow:hidden;
+  }
+  .scene{
+    position:relative;
+    aspect-ratio:16/10;
+    min-height:340px;
+    background:#10142a;
+  }
+  .scene[hidden]{display:none}
+  .scene svg.art{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    display:block;
+  }
+  .hotspot{
+    position:absolute;
+    transform:translate(-50%,-50%);
+    background:rgba(13,16,32,.78);
+    color:var(--ink);
+    border:1.5px solid rgba(242,201,107,.75);
+    border-radius:999px;
+    padding:6px 11px;
+    font-size:13.5px;
+    line-height:1.15;
+    box-shadow:0 4px 14px rgba(0,0,0,.5);
+    transition:transform .12s ease,background .12s ease;
+    z-index:3;
+    max-width:34%;
+  }
+  .hotspot::before{
+    content:"";
+    display:inline-block;
+    width:8px;height:8px;
+    border-radius:50%;
+    background:var(--brass-2);
+    margin-right:6px;
+    box-shadow:0 0 8px var(--brass-2);
+    animation:pulse 2.2s infinite;
+  }
+  .hotspot:hover{
+    background:rgba(58,47,22,.94);
+    transform:translate(-50%,-50%) scale(1.06);
+  }
+  .hotspot.done{
+    border-color:rgba(143,209,138,.7);
+    color:#cfe8cb;
+  }
+  .hotspot.done::before{background:var(--good);box-shadow:0 0 8px var(--good);animation:none}
+  @keyframes pulse{
+    0%,100%{opacity:1}
+    50%{opacity:.35}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .hotspot::before{animation:none}
+    *{transition:none!important}
+  }
+  .scene-caption{
+    padding:12px 16px;
+    border-top:1px solid var(--line);
+    color:var(--ink-dim);
+    font-style:italic;
+    min-height:48px;
+  }
+  .scene-caption b{color:var(--ink);font-style:normal}
+  aside.side{
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+  }
+  .card{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:16px;
+  }
+  .card h2{
+    margin:0 0 10px;
+    font-size:18px;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    color:var(--brass-2);
+  }
+  #narration{
+    font-size:17px;
+    line-height:1.55;
+    min-height:104px;
+    margin:0;
+  }
+  #narration .clue{color:var(--teal)}
+  #narration .got{color:var(--good);font-weight:bold}
+  #objective{
+    margin:12px 0 0;
+    padding-top:12px;
+    border-top:1px dashed var(--line);
+    color:var(--ink-dim);
+    line-height:1.45;
+  }
+  #objective b{color:var(--brass-2)}
+  .satchel{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:8px;
+  }
+  .item{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    text-align:left;
+    background:var(--panel-2);
+    border:1px solid var(--line);
+    color:var(--ink);
+    border-radius:12px;
+    padding:9px 10px;
+    font-size:14.5px;
+    line-height:1.2;
+  }
+  .item .ico{font-size:20px;line-height:1}
+  .item[aria-pressed="true"]{
+    border-color:var(--teal);
+    background:#173a3a;
+    box-shadow:0 0 0 1px var(--teal) inset;
+  }
+  .empty{
+    grid-column:1/-1;
+    color:var(--ink-dim);
+    font-style:italic;
+    margin:0;
+  }
+  .side .row{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    margin-top:12px;
+  }
+  .progress{
+    height:10px;
+    background:#0d1020;
+    border:1px solid var(--line);
+    border-radius:999px;
+    overflow:hidden;
+    margin-top:8px;
+  }
+  .progress i{
+    display:block;
+    height:100%;
+    width:0%;
+    background:linear-gradient(90deg,var(--teal),var(--brass-2));
+    transition:width .4s ease;
+  }
+  footer{
+    color:var(--ink-dim);
+    font-size:13.5px;
+    text-align:center;
+    margin:16px 0 4px;
+    line-height:1.5;
+  }
+  .overlay{
+    position:fixed;
+    inset:0;
+    background:rgba(5,7,18,.78);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:18px;
+    z-index:50;
+  }
+  .overlay[hidden]{display:none}
+  .dialog{
+    background:linear-gradient(180deg,var(--panel-2),var(--panel));
+    border:1.5px solid var(--brass);
+    border-radius:20px;
+    box-shadow:var(--shadow);
+    max-width:560px;
+    width:100%;
+    max-height:90vh;
+    overflow:auto;
+    padding:26px 28px;
+  }
+  .dialog h2{
+    margin:0 0 10px;
+    color:var(--brass-2);
+    font-size:28px;
+  }
+  .dialog p{line-height:1.6;font-size:16.5px}
+  .dialog ul{line-height:1.65;padding-left:22px}
+  .dialog li.done{color:var(--good)}
+  .dialog li.todo{color:var(--ink-dim)}
+  .keypad{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:8px;
+    margin:14px 0;
+  }
+  .keypad button{
+    padding:14px;
+    font-size:20px;
+    border-radius:12px;
+    border:1px solid var(--line);
+    background:var(--panel);
+    color:var(--ink);
+  }
+  .keypad button:hover{border-color:var(--brass)}
+  .code-display{
+    font-family:"Courier New",monospace;
+    font-size:34px;
+    letter-spacing:.45em;
+    text-align:center;
+    background:#0d1020;
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:12px 6px 12px 18px;
+    color:var(--teal);
+    min-height:68px;
+  }
+  .bells{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:8px;
+    margin:14px 0;
+  }
+  .bell{
+    padding:16px 4px 12px;
+    border-radius:14px;
+    border:1px solid var(--line);
+    background:var(--panel);
+    color:var(--ink);
+    font-size:15px;
+  }
+  .bell .ico{display:block;font-size:30px;margin-bottom:4px}
+  .bell.ringing{
+    background:#3a2f16;
+    border-color:var(--brass-2);
+    transform:scale(1.06);
+  }
+  .tomes{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:8px;
+    margin:14px 0;
+  }
+  .tome{
+    padding:20px 4px 14px;
+    border-radius:8px 8px 4px 4px;
+    border:1px solid rgba(0,0,0,.5);
+    color:#fff8e7;
+    font-size:15.5px;
+    font-weight:bold;
+    text-shadow:0 1px 2px rgba(0,0,0,.7);
+  }
+  .tome small{display:block;font-weight:normal;margin-top:5px;opacity:.9}
+  .tome.spring{background:linear-gradient(180deg,#4d8f5a,#2f5d3a)}
+  .tome.summer{background:linear-gradient(180deg,#c98a2d,#8f5d16)}
+  .tome.autumn{background:linear-gradient(180deg,#b0562f,#74341c)}
+  .tome.winter{background:linear-gradient(180deg,#4a6fa5,#2c4568)}
+  .tome.picked{outline:3px solid var(--good);outline-offset:2px}
+  .rank{
+    font-size:22px;
+    color:var(--brass-2);
+    text-align:center;
+    border:1px dashed var(--brass);
+    border-radius:14px;
+    padding:14px;
+    margin:16px 0;
+    line-height:1.5;
+  }
+  .shake{animation:shake .35s ease}
+  @keyframes shake{
+    0%,100%{transform:translateX(0)}
+    25%{transform:translateX(-6px)}
+    75%{transform:translateX(6px)}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="title">
+      <h1>🕰️ The Last Lockup</h1>
+      <p>Meridian Clock Museum · one night guard · every door locked</p>
+    </div>
+    <div class="hud" aria-label="Game status and tools">
+      <span class="chip" title="Elapsed time">⏱ <b id="timer">00:00</b></span>
+      <span class="chip" title="Hints used">💡 <b id="hintCount">0</b></span>
+      <button type="button" id="hintBtn">Hint</button>
+      <button type="button" id="journalBtn">📓 Journal</button>
+      <button type="button" id="soundBtn" aria-pressed="true">🔔 Sound on</button>
+      <button type="button" id="restartBtn">↺ Restart</button>
+    </div>
+  </header>
+
+  <nav class="rooms" aria-label="Rooms">
+    <button type="button" data-room="gallery" aria-current="true">🖼️ Gallery<span class="lock" data-lock="gallery">front door · portrait · tomes</span></button>
+    <button type="button" data-room="workshop" aria-current="false">🛠️ Workshop<span class="lock" data-lock="workshop">🔒 brass lock</span></button>
+    <button type="button" data-room="vault" aria-current="false">⚙️ Clock Vault<span class="lock" data-lock="vault">🔒 no power</span></button>
+  </nav>
+
+  <div class="layout">
+    <section class="scene-card" aria-label="Room view">
+      <!-- ============ GALLERY ============ -->
+      <div class="scene" id="scene-gallery">
+        <svg class="art" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs>
+            <linearGradient id="gWall" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#2e3a5e"/><stop offset="1" stop-color="#1b2340"/>
+            </linearGradient>
+            <linearGradient id="gFloor" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#4a3421"/><stop offset="1" stop-color="#2c1e12"/>
+            </linearGradient>
+            <radialGradient id="gLamp" cx=".5" cy=".5" r=".5">
+              <stop offset="0" stop-color="#ffe9a8" stop-opacity=".85"/>
+              <stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <rect width="800" height="360" fill="url(#gWall)"/>
+          <rect y="360" width="800" height="140" fill="url(#gFloor)"/>
+          <g stroke="#241708" stroke-width="2" opacity=".55">
+            <path d="M0 395H800M0 435H800M0 478H800"/>
+            <path d="M120 360L60 500M320 360L300 500M520 360L560 500M700 360L780 500"/>
+          </g>
+          <rect y="348" width="800" height="14" fill="#141a30"/>
+          <!-- moon window -->
+          <g>
+            <rect x="596" y="38" width="150" height="210" rx="70" fill="#0e1836" stroke="#d9a441" stroke-width="6"/>
+            <circle cx="700" cy="92" r="24" fill="#f5eed2"/>
+            <circle cx="688" cy="86" r="20" fill="#0e1836" opacity=".35"/>
+            <g fill="#fff"><circle cx="632" cy="80" r="2.5"/><circle cx="660" cy="140" r="2"/><circle cx="716" cy="168" r="2.5"/><circle cx="640" cy="200" r="2"/></g>
+            <path d="M671 38V248M596 143H746" stroke="#d9a441" stroke-width="4"/>
+          </g>
+          <!-- portrait -->
+          <g>
+            <rect x="66" y="52" width="168" height="216" fill="#5d4216" stroke="#d9a441" stroke-width="7"/>
+            <rect x="82" y="68" width="136" height="150" fill="#31405f"/>
+            <circle cx="150" cy="122" r="34" fill="#e8c39a"/>
+            <path d="M116 118a34 34 0 0 1 68 0l-8-26a40 22 0 0 0-52 0z" fill="#5a4632"/>
+            <path d="M104 218c6-34 24-48 46-48s40 14 46 48z" fill="#24304d"/>
+            <path d="M138 172h24l-12 26z" fill="#f3e9d2"/>
+            <rect x="92" y="228" width="116" height="28" fill="#2a2110"/>
+            <text x="150" y="247" text-anchor="middle" fill="#f2c96b" font-size="16" font-family="Georgia">1819 – 1891</text>
+          </g>
+          <!-- front door -->
+          <g>
+            <rect x="330" y="70" width="150" height="292" fill="#3d2812" stroke="#d9a441" stroke-width="5"/>
+            <rect x="348" y="90" width="114" height="110" fill="none" stroke="#5d4216" stroke-width="5"/>
+            <rect x="348" y="218" width="114" height="110" fill="none" stroke="#5d4216" stroke-width="5"/>
+            <circle cx="452" cy="222" r="10" fill="#d9a441"/>
+            <rect x="438" y="238" width="28" height="34" rx="5" fill="#8a631c"/>
+            <circle cx="452" cy="250" r="5" fill="#1c1206"/>
+            <text x="405" y="58" text-anchor="middle" fill="#c9b896" font-size="17" letter-spacing="4" font-family="Georgia">MERIDIAN</text>
+          </g>
+          <!-- grandfather clock -->
+          <g>
+            <rect x="516" y="96" width="62" height="266" fill="#4a3018" stroke="#2c1e12" stroke-width="3"/>
+            <circle cx="547" cy="140" r="25" fill="#f3e9d2" stroke="#d9a441" stroke-width="4"/>
+            <path d="M547 140V124M547 140l11 7" stroke="#2a2110" stroke-width="3.5" stroke-linecap="round"/>
+            <rect x="532" y="180" width="30" height="140" fill="#1b2340"/>
+            <path d="M547 184v92" stroke="#d9a441" stroke-width="3"/>
+            <circle cx="547" cy="290" r="13" fill="#d9a441"/>
+          </g>
+          <!-- desk with drawer + letter -->
+          <g>
+            <rect x="52" y="330" width="220" height="18" fill="#5d4216"/>
+            <rect x="66" y="348" width="192" height="66" fill="#4a3018"/>
+            <rect x="96" y="360" width="132" height="42" fill="#3d2812" stroke="#d9a441" stroke-width="2.5"/>
+            <circle cx="162" cy="381" r="6" fill="#d9a441"/>
+            <g transform="rotate(-7 120 322)">
+              <rect x="84" y="306" width="76" height="30" fill="#f3e9d2"/>
+              <path d="M92 316h60M92 325h44" stroke="#8a7a5a" stroke-width="2.5"/>
+            </g>
+            <circle cx="238" cy="306" r="52" fill="url(#gLamp)"/>
+            <path d="M238 330v-34M218 296h40l-7-20h-26z" fill="#d9a441"/>
+          </g>
+          <!-- season tomes shelf -->
+          <g>
+            <rect x="560" y="300" width="216" height="14" fill="#5d4216"/>
+            <rect x="574" y="238" width="40" height="62" fill="#2c4568"/>
+            <rect x="618" y="232" width="40" height="68" fill="#2f5d3a"/>
+            <rect x="662" y="240" width="40" height="60" fill="#74341c"/>
+            <rect x="706" y="234" width="40" height="66" fill="#8f5d16"/>
+            <g fill="#f3e9d2" font-size="13" text-anchor="middle" font-family="Georgia">
+              <text x="594" y="274">❄</text><text x="638" y="270">✿</text>
+              <text x="682" y="276">🍂</text><text x="726" y="272">☀</text>
+            </g>
+          </g>
+          <!-- rug -->
+          <g>
+            <ellipse cx="405" cy="438" rx="205" ry="42" fill="#6e2f35"/>
+            <ellipse cx="405" cy="438" rx="168" ry="31" fill="none" stroke="#d9a441" stroke-width="3"/>
+            <ellipse cx="405" cy="438" rx="105" ry="18" fill="none" stroke="#c9b896" stroke-width="2"/>
+            <path d="M262 424q26-16 52 0" fill="none" stroke="#f2c96b" stroke-width="4" stroke-linecap="round"/>
+          </g>
+        </svg>
+        <button type="button" class="hotspot" data-act="portrait" style="left:19%;top:30%">Portrait</button>
+        <button type="button" class="hotspot" data-act="letter" style="left:15%;top:60%">Letter</button>
+        <button type="button" class="hotspot" data-act="drawer" style="left:20%;top:76%">Code drawer</button>
+        <button type="button" class="hotspot" data-act="rug" style="left:42%;top:88%">Rug</button>
+        <button type="button" class="hotspot" data-act="tomes" style="left:83%;top:54%">Season tomes</button>
+        <button type="button" class="hotspot" data-act="frontDoor" style="left:51%;top:40%">Front door</button>
+      </div>
+
+      <!-- ============ WORKSHOP ============ -->
+      <div class="scene" id="scene-workshop" hidden>
+        <svg class="art" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs>
+            <linearGradient id="wWall" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#33413a"/><stop offset="1" stop-color="#1d2a24"/>
+            </linearGradient>
+            <linearGradient id="wFloor" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#3c3f45"/><stop offset="1" stop-color="#22242a"/>
+            </linearGradient>
+            <radialGradient id="wLamp" cx=".5" cy=".5" r=".5">
+              <stop offset="0" stop-color="#ffe9a8" stop-opacity=".8"/>
+              <stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <rect width="800" height="360" fill="url(#wWall)"/>
+          <rect y="360" width="800" height="140" fill="url(#wFloor)"/>
+          <g stroke="#14161c" stroke-width="2" opacity=".6">
+            <path d="M0 400H800M0 445H800M160 360L110 500M420 360L420 500M660 360L720 500"/>
+          </g>
+          <!-- pegboard tools -->
+          <g>
+            <rect x="48" y="56" width="230" height="180" fill="#26332c" stroke="#4a5a50" stroke-width="3"/>
+            <g fill="#14161c"><circle cx="80" cy="86" r="3"/><circle cx="130" cy="86" r="3"/><circle cx="180" cy="86" r="3"/><circle cx="230" cy="86" r="3"/><circle cx="80" cy="150" r="3"/><circle cx="180" cy="150" r="3"/><circle cx="230" cy="200" r="3"/></g>
+            <path d="M92 92v58M80 108h24" stroke="#c9c9c9" stroke-width="7" stroke-linecap="round"/>
+            <path d="M150 96l34 52M150 96l-10-12M150 96l14-8" stroke="#c9c9c9" stroke-width="6" stroke-linecap="round" fill="none"/>
+            <circle cx="232" cy="120" r="24" fill="none" stroke="#d9a441" stroke-width="8" stroke-dasharray="10 7"/>
+            <path d="M76 196h86l-14 22H90z" fill="#8a631c"/>
+          </g>
+          <!-- chime bells -->
+          <g>
+            <rect x="318" y="44" width="284" height="16" fill="#4a3018"/>
+            <g stroke="#c9b896" stroke-width="2.5"><path d="M360 60v34M430 60v34M500 60v34M562 60v34"/></g>
+            <g fill="#d9a441" stroke="#8a631c" stroke-width="2">
+              <path d="M338 94a22 26 0 0 1 44 0l6 16h-56z"/>
+              <path d="M408 94a22 26 0 0 1 44 0l6 16h-56z"/>
+              <path d="M478 94a22 26 0 0 1 44 0l6 16h-56z"/>
+              <path d="M540 94a22 26 0 0 1 44 0l6 16h-56z"/>
+            </g>
+            <g fill="#f2c96b"><circle cx="360" cy="118" r="6"/><circle cx="430" cy="118" r="6"/><circle cx="500" cy="118" r="6"/><circle cx="562" cy="118" r="6"/></g>
+            <text x="460" y="152" text-anchor="middle" fill="#c9b896" font-size="15" letter-spacing="3" font-family="Georgia">CHIME BELLS</text>
+          </g>
+          <!-- display case -->
+          <g>
+            <rect x="612" y="120" width="150" height="210" fill="#4a3018" stroke="#d9a441" stroke-width="4"/>
+            <rect x="626" y="136" width="122" height="150" fill="#9fd8d2" opacity=".28"/>
+            <circle cx="687" cy="205" r="42" fill="none" stroke="#d9a441" stroke-width="15" stroke-dasharray="17 11"/>
+            <circle cx="687" cy="205" r="13" fill="#8a631c"/>
+            <rect x="664" y="292" width="46" height="24" rx="4" fill="#8a631c"/>
+            <circle cx="687" cy="302" r="5" fill="#1c1206"/>
+          </g>
+          <!-- workbench -->
+          <g>
+            <rect x="60" y="322" width="430" height="20" fill="#5d4216"/>
+            <rect x="82" y="342" width="26" height="92" fill="#4a3018"/>
+            <rect x="442" y="342" width="26" height="92" fill="#4a3018"/>
+            <circle cx="270" cy="292" r="70" fill="url(#wLamp)"/>
+            <path d="M150 322c30-26 66-26 96 0c-30 12-66 12-96 0z" fill="none" stroke="#e08a4c" stroke-width="6"/>
+            <path d="M168 310c24-14 50-14 74 0" fill="none" stroke="#f0a868" stroke-width="4"/>
+            <!-- toolbox -->
+            <g>
+              <rect x="330" y="272" width="132" height="52" rx="8" fill="#8c3535" stroke="#5d2020" stroke-width="3"/>
+              <path d="M362 272a34 20 0 0 1 68 0" fill="none" stroke="#5d2020" stroke-width="7"/>
+              <rect x="382" y="290" width="28" height="22" rx="4" fill="#c9c9c9"/>
+              <circle cx="396" cy="299" r="4" fill="#22242a"/>
+            </g>
+          </g>
+          <!-- cabinet -->
+          <g>
+            <rect x="540" y="330" width="120" height="104" fill="#31405f" stroke="#57c7b8" stroke-width="3"/>
+            <path d="M600 330v104" stroke="#57c7b8" stroke-width="3"/>
+            <circle cx="586" cy="384" r="6" fill="#d9a441"/><circle cx="614" cy="384" r="6" fill="#d9a441"/>
+            <circle cx="600" cy="348" r="6" fill="#e07a6a"/>
+          </g>
+          <!-- floor grate -->
+          <g>
+            <ellipse cx="300" cy="462" rx="118" ry="28" fill="#14161c"/>
+            <g stroke="#6a707c" stroke-width="6">
+              <path d="M216 448v28M256 442v40M300 440v44M344 442v40M384 448v28"/>
+            </g>
+            <ellipse cx="300" cy="462" rx="118" ry="28" fill="none" stroke="#6a707c" stroke-width="4"/>
+            <circle cx="318" cy="470" r="7" fill="#c9c9c9"/>
+            <path d="M325 470l16 4M334 466v9" stroke="#c9c9c9" stroke-width="4"/>
+          </g>
+        </svg>
+        <button type="button" class="hotspot" data-act="workbench" style="left:25%;top:62%">Workbench</button>
+        <button type="button" class="hotspot" data-act="toolbox" style="left:50%;top:58%">Toolbox</button>
+        <button type="button" class="hotspot" data-act="bells" style="left:56%;top:24%">Chime bells</button>
+        <button type="button" class="hotspot" data-act="displayCase" style="left:86%;top:42%">Display case</button>
+        <button type="button" class="hotspot" data-act="cabinet" style="left:75%;top:78%">Cabinet</button>
+        <button type="button" class="hotspot" data-act="grate" style="left:38%;top:92%">Floor grate</button>
+      </div>
+
+      <!-- ============ CLOCK VAULT ============ -->
+      <div class="scene" id="scene-vault" hidden>
+        <svg class="art" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs>
+            <linearGradient id="vWall" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#3a2c4e"/><stop offset="1" stop-color="#211830"/>
+            </linearGradient>
+            <linearGradient id="vFloor" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#2e2a3a"/><stop offset="1" stop-color="#17141f"/>
+            </linearGradient>
+            <radialGradient id="vGlow" cx=".5" cy=".45" r=".55">
+              <stop offset="0" stop-color="#ffe9a8" stop-opacity=".55"/>
+              <stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <rect width="800" height="370" fill="url(#vWall)"/>
+          <rect y="370" width="800" height="130" fill="url(#vFloor)"/>
+          <g stroke="#100d18" stroke-width="2" opacity=".65">
+            <path d="M0 412H800M0 458H800M200 370L150 500M600 370L650 500"/>
+          </g>
+          <circle cx="400" cy="220" r="230" fill="url(#vGlow)"/>
+          <!-- side clocks -->
+          <g opacity=".9">
+            <circle cx="110" cy="130" r="52" fill="#f3e9d2" stroke="#8a631c" stroke-width="8"/>
+            <path d="M110 130V98M110 130l24 14" stroke="#2a2110" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="692" cy="130" r="52" fill="#f3e9d2" stroke="#8a631c" stroke-width="8"/>
+            <path d="M692 130V104M692 130l-22 16" stroke="#2a2110" stroke-width="5" stroke-linecap="round"/>
+            <rect x="66" y="252" width="88" height="118" fill="#4a3018"/>
+            <circle cx="110" cy="292" r="27" fill="#f3e9d2" stroke="#d9a441" stroke-width="4"/>
+            <path d="M110 292v-17M110 292l12 6" stroke="#2a2110" stroke-width="3.5" stroke-linecap="round"/>
+            <rect x="646" y="252" width="88" height="118" fill="#4a3018"/>
+            <circle cx="690" cy="292" r="27" fill="#f3e9d2" stroke="#d9a441" stroke-width="4"/>
+            <path d="M690 292v-17M690 292l-12 6" stroke="#2a2110" stroke-width="3.5" stroke-linecap="round"/>
+          </g>
+          <!-- great clock -->
+          <g>
+            <rect x="288" y="66" width="224" height="318" rx="14" fill="#3d2812" stroke="#d9a441" stroke-width="6"/>
+            <path d="M288 92q112-58 224 0v-8q-112-52-224 0z" fill="#5d4216"/>
+            <circle cx="400" cy="168" r="76" fill="#f7efda" stroke="#d9a441" stroke-width="9"/>
+            <g stroke="#2a2110" stroke-width="4" stroke-linecap="round">
+              <path d="M400 102v14M400 220v14M334 168h14M452 168h14"/>
+              <path d="M353 121l10 10M437 205l10 10M447 121l-10 10M363 205l-10 10"/>
+            </g>
+            <path id="vaultHour" d="M400 168V126" stroke="#2a2110" stroke-width="8" stroke-linecap="round"/>
+            <path id="vaultMinute" d="M400 168l38 26" stroke="#2a2110" stroke-width="6" stroke-linecap="round"/>
+            <circle cx="400" cy="168" r="9" fill="#8a631c"/>
+            <text x="400" y="262" text-anchor="middle" fill="#f2c96b" font-size="16" letter-spacing="4" font-family="Georgia">MERIDIAN · 1847</text>
+            <!-- open movement -->
+            <rect x="322" y="278" width="156" height="88" fill="#17141f" stroke="#8a631c" stroke-width="3"/>
+            <circle cx="368" cy="322" r="30" fill="none" stroke="#57c7b8" stroke-width="11" stroke-dasharray="13 9"/>
+            <circle cx="368" cy="322" r="8" fill="#57c7b8"/>
+            <circle cx="438" cy="322" r="30" fill="none" stroke="#6a707c" stroke-width="11" stroke-dasharray="13 9" stroke-dashoffset="6"/>
+            <circle cx="438" cy="322" r="8" fill="#6a707c"/>
+            <text x="438" y="327" text-anchor="middle" fill="#f3e9d2" font-size="17">?</text>
+            <!-- winding square -->
+            <rect x="486" y="196" width="34" height="34" fill="#17141f" stroke="#d9a441" stroke-width="4"/>
+            <rect x="496" y="206" width="14" height="14" fill="#d9a441"/>
+            <!-- key hook -->
+            <path d="M560 300q26 4 22 26" fill="none" stroke="#c9c9c9" stroke-width="5"/>
+            <g stroke="#c9c9c9" stroke-width="6" fill="none">
+              <circle cx="578" cy="344" r="14"/>
+              <path d="M578 358v44M578 384h20M578 400h16"/>
+            </g>
+          </g>
+          <ellipse cx="400" cy="452" rx="190" ry="30" fill="#241a38"/>
+          <ellipse cx="400" cy="452" rx="150" ry="21" fill="none" stroke="#d9a441" stroke-width="2.5"/>
+        </svg>
+        <button type="button" class="hotspot" data-act="greatClock" style="left:50%;top:34%">Great clock</button>
+        <button type="button" class="hotspot" data-act="movement" style="left:50%;top:65%">Open movement</button>
+        <button type="button" class="hotspot" data-act="windClock" style="left:64%;top:43%">Winding square</button>
+        <button type="button" class="hotspot" data-act="keyHook" style="left:72%;top:70%">Key hook</button>
+        <button type="button" class="hotspot" data-act="vaultNote" style="left:14%;top:74%">Curator's note</button>
+      </div>
+      <div class="scene-caption" id="caption"><b>Gallery.</b> Rain on the windows, dust on the tomes — and a front door that will not budge.</div>
+    </section>
+
+    <aside class="side">
+      <section class="card" aria-live="polite">
+        <h2>🔦 Night guard's log</h2>
+        <p id="narration"></p>
+        <p id="objective"></p>
+        <div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
+      </section>
+      <section class="card">
+        <h2>🎒 Satchel</h2>
+        <div class="satchel" id="satchel"></div>
+        <div class="row">
+          <button type="button" class="btn" id="combineBtn" hidden>🧲 Combine wire + magnet</button>
+          <button type="button" class="btn" id="examineBtn">Examine selected</button>
+        </div>
+        <p class="empty" style="margin-top:10px">Select an item, then click where to use it. Select a second item to try combining.</p>
+      </section>
+    </aside>
+  </div>
+  <footer>Point-and-click escape room · fully keyboard accessible (Tab + Enter) · no network, no downloads — one static file.<br>
+  Chain: rug → tomes → code drawer → workshop → bells → vault clock → front door.</footer>
+</div>
+
+<!-- Intro -->
+<div class="overlay" id="introOverlay">
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="introTitle">
+    <h2 id="introTitle">🕰️ The Last Lockup</h2>
+    <p>The Meridian Clock Museum closed an hour ago. The curator locked up, the
+    lights died — and you, the night guard, are still inside. The front door
+    wants its <b>Iron Key</b>, and that key only drops when the great vault
+    clock strikes.</p>
+    <p>Search three rooms — <b>Gallery</b>, <b>Workshop</b> and <b>Clock Vault</b> —
+    fill your satchel, and chain every find into the next lock. Read portraits,
+    letters and notes: every code is clued somewhere in the building.</p>
+    <ul>
+      <li>Click labelled hotspots (or Tab to them and press Enter).</li>
+      <li>Select a satchel item, then click where to use it.</li>
+      <li>Stuck? The Hint button always knows your next step.</li>
+    </ul>
+    <p><button type="button" class="btn primary" id="startBtn">🔦 Start the night shift</button></p>
+  </div>
+</div>
+
+<!-- Journal -->
+<div class="overlay" id="journalOverlay" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="journalTitle">
+    <h2 id="journalTitle">📓 Guard's journal</h2>
+    <p id="journalClues"></p>
+    <ul id="journalList"></ul>
+    <p><button type="button" class="btn primary" data-close="journalOverlay">Back to the museum</button></p>
+  </div>
+</div>
+
+<!-- Code drawer -->
+<div class="overlay" id="drawerOverlay" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+    <h2 id="drawerTitle">🔢 The code drawer</h2>
+    <p>Four brass wheels. The curator's year, surely — something in this room
+    says when he mattered most.</p>
+    <div class="code-display" id="codeDisplay" aria-live="polite">____</div>
+    <div class="keypad" id="keypad"></div>
+    <div class="row" style="display:flex;gap:8px;flex-wrap:wrap">
+      <button type="button" class="btn" id="codeClear">Clear</button>
+      <button type="button" class="btn primary" id="codeTry">Try the drawer</button>
+      <button type="button" class="btn" data-close="drawerOverlay">Step back</button>
+    </div>
+  </div>
+</div>
+
+<!-- Season tomes -->
+<div class="overlay" id="tomesOverlay" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="tomesTitle">
+    <h2 id="tomesTitle">📚 The season tomes</h2>
+    <p>Four fat volumes in a brass rack, wired to something behind the shelf.
+    A plaque reads: <i>“Shelve the year as the year begins.”</i>
+    Press them in their proper order.</p>
+    <div class="tomes" id="tomeRow"></div>
+    <p id="tomeStatus" aria-live="polite">The rack hums, waiting.</p>
+    <p><button type="button" class="btn" data-close="tomesOverlay">Step back</button></p>
+  </div>
+</div>
+
+<!-- Chime bells -->
+<div class="overlay" id="bellsOverlay" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="bellsTitle">
+    <h2 id="bellsTitle">🔔 The chime bells</h2>
+    <p>The museum's power sleeps behind a musical lock. Listen to the
+    five-note chime, then ring it back note for note.</p>
+    <div class="bells" id="bellRow"></div>
+    <p id="bellStatus" aria-live="polite">Press “Play the chime” when ready.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button type="button" class="btn primary" id="bellPlay">▶ Play the chime</button>
+      <button type="button" class="btn" data-close="bellsOverlay">Step back</button>
+    </div>
+  </div>
+</div>
+
+<!-- Win -->
+<div class="overlay" id="winOverlay" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="winTitle">
+    <h2 id="winTitle">🌅 You escaped!</h2>
+    <p id="winText">The Iron Key turns, the front door sighs open, and dawn
+    spills across the museum steps. Behind you, a hundred clocks strike the
+    hour together — the last lockup is over.</p>
+    <div class="rank" id="winRank"></div>
+    <p style="text-align:center">
+      <button type="button" class="btn primary" id="againBtn">↺ Play again</button>
+    </p>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* The Last Lockup — a single-file point-and-click escape room.
+   No network, no external assets: inline SVG rooms, WebAudio chimes. */
+
+const ITEMS = {
+  brassKey:   { icon: "🗝️", name: "Brass Key",
+    about: "Small, warm, stamped with a tiny wrench. It must fit the Workshop door." },
+  windingKey: { icon: "🔑", name: "Winding Key",
+    about: "A square-shanked clock key. Somewhere a great clock is waiting for this." },
+  screwdriver:{ icon: "🪛", name: "Screwdriver",
+    about: "Flat-head, well used. Screwed-shut things fear it." },
+  copperWire: { icon: "🧵", name: "Copper Wire",
+    about: "A springy coil of copper wire from the workbench. Flexible, and it loves company." },
+  magnet:     { icon: "🧲", name: "Magnet",
+    about: "A horseshoe magnet from the toolbox. It grabs steel through anything." },
+  retriever:  { icon: "🎣", name: "Magnet Retriever",
+    about: "Copper wire tied to the magnet: a fishing line for lost steel." },
+  steelKey:   { icon: "🔐", name: "Steel Key",
+    about: "Cold steel, fished from the floor grate. A display-case key, by the look of it." },
+  brassGear:  { icon: "⚙️", name: "Brass Gear",
+    about: "Heavy, toothed, polished. The great clock's missing heartbeat." },
+  oilCan:     { icon: "🛢️", name: "Oil Can",
+    about: "Clock oil, still full. Dry gears would sing for a drop of this." },
+  ironKey:    { icon: "🗝️", name: "Iron Key",
+    about: "The front-door key at last — cold iron, dawn on the other side." },
+};
+
+const state = {
+  room: "gallery",
+  started: false,
+  escaped: false,
+  elapsed: 0,
+  hints: 0,
+  moves: 0,
+  sound: true,
+  selected: null,
+  inventory: [],
+  flags: {
+    rug: false, tomes: false, drawer: false,
+    portraitSeen: false, letterSeen: false,
+    workshopUnlocked: false, wire: false, toolbox: false,
+    combined: false, grate: false, display: false,
+    power: false, cabinet: false,
+    gearInstalled: false, oiled: false, wound: false,
+  },
+  tomeProgress: [],
+  bellProgress: [],
+  code: "",
+};
+window.__lockup = state;
+
+const $ = (id) => document.getElementById(id);
+const has = (item) => state.inventory.includes(item);
+const CAPTIONS = {
+  gallery: "<b>Gallery.</b> Rain on the windows, dust on the tomes — and a front door that will not budge.",
+  workshop: "<b>Workshop.</b> Oil, copper and sawdust. Every tool here is a clue with a handle.",
+  vault: "<b>Clock Vault.</b> A hundred ticking hearts — and one great clock, silent, waiting.",
+};
+
+/* ---------- sound (WebAudio, created on first user gesture) ---------- */
+let audioCtx = null;
+function tone(freq, delay = 0, dur = 0.45, type = "sine", gain = 0.16) {
+  if (!state.sound) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const t = audioCtx.currentTime + delay;
+    const osc = audioCtx.createOscillator();
+    const amp = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    amp.gain.setValueAtTime(gain, t);
+    amp.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(amp).connect(audioCtx.destination);
+    osc.start(t);
+    osc.stop(t + dur + 0.05);
+  } catch (err) { /* sound is optional garnish */ }
+}
+const sfx = {
+  pick: () => { tone(660, 0, 0.18); tone(990, 0.09, 0.28); },
+  unlock: () => { tone(392, 0, 0.2, "triangle"); tone(587, 0.12, 0.35, "triangle"); },
+  fail: () => tone(174, 0, 0.3, "triangle", 0.12),
+  strike: () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.16, 0.7)); },
+};
+
+/* ---------- narration, objective, progress ---------- */
+function say(html) { $("narration").innerHTML = html; }
+
+const OBJECTIVES = [
+  { id: "rug", label: "Search the Gallery rug",
+    done: () => state.flags.rug,
+    hint: "Curators hide spare keys where feet rarely check. Lift a corner of the big Gallery rug." },
+  { id: "tomes", label: "Shelve the season tomes in order",
+    done: () => state.flags.tomes,
+    hint: "The plaque says: shelve the year as the year begins — Spring, then Summer, Autumn, Winter." },
+  { id: "drawer", label: "Open the four-digit code drawer",
+    done: () => state.flags.drawer,
+    hint: "The portrait gives the founder's years (1819–1891) and his letter says he turned 28 the year the museum opened. 1819 + 28 = the code." },
+  { id: "workshop", label: "Unlock the Workshop with the Brass Key",
+    done: () => state.flags.workshopUnlocked,
+    hint: "Take the Brass Key from under the rug to the Workshop tab above." },
+  { id: "wire", label: "Take the Copper Wire from the workbench",
+    done: () => state.flags.wire,
+    hint: "In the Workshop, search the workbench — that copper coil is going places." },
+  { id: "toolbox", label: "Open the toolbox with the Screwdriver",
+    done: () => state.flags.toolbox,
+    hint: "The red toolbox is screwed shut. Your Screwdriver from the code drawer disagrees." },
+  { id: "combine", label: "Combine Copper Wire + Magnet",
+    done: () => state.flags.combined,
+    hint: "Select the wire, then the magnet — or press the Combine button in your satchel." },
+  { id: "grate", label: "Fish the floor grate with the Retriever",
+    done: () => state.flags.grate,
+    hint: "Something steel glints under the Workshop floor grate. Fish for it with wire and magnet." },
+  { id: "display", label: "Open the display case with the Steel Key",
+    done: () => state.flags.display,
+    hint: "The Steel Key from the grate fits the glass display case — and the Brass Gear inside." },
+  { id: "bells", label: "Ring back the five-note chime",
+    done: () => state.flags.power,
+    hint: "Play the chime bells, listen, then repeat the five notes exactly. Replay it as often as you like." },
+  { id: "cabinet", label: "Open the powered cabinet",
+    done: () => state.flags.cabinet,
+    hint: "With power restored, the teal cabinet in the Workshop will finally open." },
+  { id: "gear", label: "Fit the Brass Gear into the vault clock",
+    done: () => state.flags.gearInstalled,
+    hint: "In the Clock Vault, click the open movement to seat the Brass Gear." },
+  { id: "oil", label: "Oil the clock movement",
+    done: () => state.flags.oiled,
+    hint: "A dry gear will not turn. Oil the movement with the Oil Can from the cabinet." },
+  { id: "wind", label: "Wind the great clock",
+    done: () => state.flags.wound,
+    hint: "Gear fitted, movement oiled — now the Winding Key on the winding square. Let it strike!" },
+  { id: "iron", label: "Take the Iron Key from the hook",
+    done: () => has("ironKey") || state.escaped,
+    hint: "When the clock strikes, the Iron Key drops to its hook in the Vault. Take it." },
+  { id: "escape", label: "Escape through the Gallery front door",
+    done: () => state.escaped,
+    hint: "Iron Key in hand? The Gallery front door, guard. Dawn is waiting." },
+];
+const nextObjective = () => OBJECTIVES.find((o) => !o.done());
+
+function renderObjective() {
+  const done = OBJECTIVES.filter((o) => o.done()).length;
+  $("progressBar").style.width = Math.round((done / OBJECTIVES.length) * 100) + "%";
+  const next = nextObjective();
+  $("objective").innerHTML = state.escaped
+    ? "<b>Escaped.</b> The museum keeps its clocks; you keep the dawn."
+    : "<b>Next:</b> " + (next ? next.label + "." : "—") +
+      " <span>(" + done + "/" + OBJECTIVES.length + " steps)</span>";
+}
+
+/* ---------- inventory satchel ---------- */
+function give(item, message) {
+  if (!has(item)) state.inventory.push(item);
+  sfx.pick();
+  say(message);
+  renderAll();
+}
+function take(item) {
+  state.inventory = state.inventory.filter((i) => i !== item);
+  if (state.selected === item) state.selected = null;
+}
+function renderSatchel() {
+  const box = $("satchel");
+  box.innerHTML = "";
+  if (!state.inventory.length) {
+    box.innerHTML = '<p class="empty">Empty — for now. The museum provides.</p>';
+  }
+  for (const id of state.inventory) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "item";
+    b.setAttribute("aria-pressed", state.selected === id ? "true" : "false");
+    b.innerHTML = '<span class="ico">' + ITEMS[id].icon + "</span><span>" + ITEMS[id].name + "</span>";
+    b.addEventListener("click", () => selectItem(id));
+    box.appendChild(b);
+  }
+  $("combineBtn").hidden = !(has("copperWire") && has("magnet"));
+}
+function selectItem(id) {
+  if (state.selected && state.selected !== id) {
+    const pair = [state.selected, id].sort().join("+");
+    if (pair === "copperWire+magnet") { combine(); return; }
+    say("The " + ITEMS[state.selected].name + " and the " + ITEMS[id].name +
+        " refuse to become anything together. Try using one of them on the room.");
+    state.selected = id;
+    renderSatchel();
+    return;
+  }
+  state.selected = state.selected === id ? null : id;
+  if (state.selected) {
+    say("<b>" + ITEMS[id].icon + " " + ITEMS[id].name + ".</b> " + ITEMS[id].about +
+        " Now click where to use it.");
+  }
+  renderSatchel();
+}
+function combine() {
+  if (!(has("copperWire") && has("magnet"))) return;
+  take("copperWire");
+  take("magnet");
+  state.flags.combined = true;
+  give("retriever",
+    "You lash the magnet to the copper wire. <span class='got'>Magnet Retriever made!</span> " +
+    "Somewhere below a grate, steel is about to regret hiding.");
+}
+
+/* ---------- rooms ---------- */
+function goRoom(room) {
+  if (room === "workshop" && !state.flags.workshopUnlocked) {
+    if (has("brassKey")) {
+      state.flags.workshopUnlocked = true;
+      sfx.unlock();
+      say("The <b>Brass Key</b> turns with a satisfied clunk. <span class='got'>Workshop unlocked!</span>");
+    } else {
+      sfx.fail();
+      say("Locked. A brass keyhole, polished by years of thumbs. " +
+          "The spare must be hidden somewhere in the Gallery…");
+      return;
+    }
+  }
+  if (room === "vault" && !state.flags.power) {
+    sfx.fail();
+    say("The Clock Vault door is electric — and dead. No power, no vault. " +
+        "Something in the Workshop must wake the building up.");
+    return;
+  }
+  state.room = room;
+  state.moves++;
+  $("caption").innerHTML = CAPTIONS[room];
+  renderAll();
+}
+function renderRooms() {
+  for (const room of ["gallery", "workshop", "vault"]) {
+    $("scene-" + room).hidden = state.room !== room;
+  }
+  document.querySelectorAll("nav.rooms button").forEach((b) => {
+    b.setAttribute("aria-current", b.dataset.room === state.room ? "true" : "false");
+  });
+  document.querySelector('[data-lock="workshop"]').textContent =
+    state.flags.workshopUnlocked ? "open · bench · bells · grate" : "🔒 brass lock";
+  document.querySelector('[data-lock="vault"]').textContent =
+    state.flags.power ? "open · the great clock" : "🔒 no power";
+  const doneMap = {
+    rug: state.flags.rug, tomes: state.flags.tomes, drawer: state.flags.drawer,
+    workbench: state.flags.wire, toolbox: state.flags.toolbox, grate: state.flags.grate,
+    displayCase: state.flags.display, bells: state.flags.power, cabinet: state.flags.cabinet,
+    movement: state.flags.gearInstalled && state.flags.oiled,
+    windClock: state.flags.wound, keyHook: has("ironKey") || state.escaped,
+    frontDoor: state.escaped,
+  };
+  document.querySelectorAll(".hotspot").forEach((h) => {
+    h.classList.toggle("done", !!doneMap[h.dataset.act]);
+  });
+}
+function renderAll() {
+  renderRooms();
+  renderSatchel();
+  renderObjective();
+  $("hintCount").textContent = state.hints;
+}
+
+/* ---------- overlays ---------- */
+function openOverlay(id) {
+  $(id).hidden = false;
+  const first = $(id).querySelector("button");
+  if (first) first.focus();
+}
+function closeOverlay(id) { $(id).hidden = true; }
+document.querySelectorAll("[data-close]").forEach((b) => {
+  b.addEventListener("click", () => closeOverlay(b.dataset.close));
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  ["journalOverlay", "drawerOverlay", "tomesOverlay", "bellsOverlay"].forEach(closeOverlay);
+});
+
+/* ---------- timer & rank ---------- */
+const fmt = (s) =>
+  String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+setInterval(() => {
+  if (state.started && !state.escaped) {
+    state.elapsed++;
+    $("timer").textContent = fmt(state.elapsed);
+  }
+}, 1000);
+function rankFor() {
+  const t = state.elapsed, h = state.hints;
+  if (t <= 300 && h <= 1) return "🏆 Master of the Meridian";
+  if (t <= 480 && h <= 3) return "🥇 Senior Night Guard";
+  if (t <= 720 && h <= 6) return "🥈 Clockwork Escape Artist";
+  return "🥉 Dawn Survivor — out is out!";
+}
+function win() {
+  state.escaped = true;
+  sfx.strike();
+  $("winRank").innerHTML =
+    rankFor() + "<br><small>Time " + fmt(state.elapsed) +
+    " · Hints " + state.hints + " · Moves " + state.moves + "</small>";
+  renderAll();
+  openOverlay("winOverlay");
+}
+
+/* ---------- hotspot actions ---------- */
+const ACTIONS = {
+  portrait() {
+    state.flags.portraitSeen = true;
+    say("Founder <b>Elias Meridian</b>, oil on canvas, spectacles like two small clocks. " +
+        "The plaque reads <span class='clue'>1819 – 1891</span>. He looks like a man " +
+        "who would hide a code in his own biography.");
+  },
+  letter() {
+    state.flags.letterSeen = true;
+    say("A letter in looping ink: <i>“I turned <span class='clue'>28</span> the year we " +
+        "opened these doors, and I have wound every clock since.”</i> — E.M. " +
+        "His birth year is on the portrait, if you need arithmetic.");
+  },
+  rug() {
+    if (state.flags.rug) {
+      say("Under the rug: dust, a coin from 1963, and the memory of a key. Nothing else.");
+      return;
+    }
+    state.flags.rug = true;
+    give("brassKey",
+      "You lift the rug's curled corner — <span class='got'>Brass Key found!</span> " +
+      "Classic. The Workshop door just got nervous.");
+  },
+  tomes() {
+    if (state.flags.tomes) {
+      say("Spring, Summer, Autumn, Winter — shelved true. Behind them, an empty niche.");
+      return;
+    }
+    state.tomeProgress = [];
+    renderTomes();
+    $("tomeStatus").textContent = "The rack hums, waiting.";
+    openOverlay("tomesOverlay");
+  },
+  drawer() {
+    if (state.flags.drawer) {
+      say("The code drawer stands open and empty. 1847 — the year it all began.");
+      return;
+    }
+    state.code = "";
+    renderCode();
+    openOverlay("drawerOverlay");
+  },
+  frontDoor() {
+    if (has("ironKey")) {
+      say("The <b>Iron Key</b> slides home. One turn, two — <span class='got'>the front door opens!</span>");
+      win();
+      return;
+    }
+    sfx.fail();
+    say("Bolted, chained, and smug about it. The keyhole is iron, old, and shaped " +
+        "like the key that only the great vault clock can release.");
+  },
+  workbench() {
+    if (state.flags.wire) {
+      say("The workbench holds filings, a cold mug of tea, and no more copper.");
+      return;
+    }
+    state.flags.wire = true;
+    give("copperWire",
+      "Among the filings: a neat coil of <span class='got'>Copper Wire</span>. " +
+      "Flexible, strong, and clearly destined for a scheme.");
+  },
+  toolbox() {
+    if (state.flags.toolbox) {
+      say("The toolbox is open: screws, washers, and a smell of machine oil.");
+      return;
+    }
+    if (!has("screwdriver")) {
+      sfx.fail();
+      say("The red toolbox is screwed shut — four flat-head screws, mocking you. " +
+          "You need a screwdriver. The Gallery keeps its tools behind codes.");
+      return;
+    }
+    state.flags.toolbox = true;
+    sfx.unlock();
+    give("magnet",
+      "Four screws out, lid up — a <span class='got'>horseshoe Magnet</span> clings " +
+      "to the steel tray. It practically leaps into your satchel.");
+  },
+  grate() {
+    if (state.flags.grate) {
+      say("The grate is just a grate now. Its treasure has been fished.");
+      return;
+    }
+    if (!has("retriever")) {
+      say("Below the floor grate, something <span class='clue'>steel glints</span> in the dark — " +
+          "a key, dropped years ago. Your fingers are far too big and far too short. " +
+          "You need a line, and something that grabs steel.");
+      return;
+    }
+    state.flags.grate = true;
+    take("retriever");
+    give("steelKey",
+      "Down goes the magnet on its copper line… <i>clink!</i> Up comes a " +
+      "<span class='got'>Steel Key</span>, dripping and triumphant.");
+  },
+  displayCase() {
+    if (state.flags.display) {
+      say("The display case stands open, its velvet cushion gear-shaped and empty.");
+      return;
+    }
+    if (!has("steelKey")) {
+      sfx.fail();
+      say("Behind glass: a magnificent <span class='clue'>Brass Gear</span> on velvet. " +
+          "The case lock is steel. The key is… somewhere steel keys end up.");
+      return;
+    }
+    state.flags.display = true;
+    sfx.unlock();
+    give("brassGear",
+      "The Steel Key turns; the glass swings wide. The <span class='got'>Brass Gear</span> " +
+      "is heavier than it looks — a heartbeat, waiting for its clock.");
+  },
+  bells() {
+    if (state.flags.power) {
+      say("The chime bells rest, their work done. The building hums with power.");
+      return;
+    }
+    state.bellProgress = [];
+    $("bellStatus").textContent = "Press “Play the chime” when ready.";
+    openOverlay("bellsOverlay");
+  },
+  cabinet() {
+    if (state.flags.cabinet) {
+      say("The cabinet is open and empty, smelling faintly of clock oil.");
+      return;
+    }
+    if (!state.flags.power) {
+      sfx.fail();
+      say("A teal cabinet with an electric lock and a dead red light. " +
+          "No power, no opening. The bells, perhaps?");
+      return;
+    }
+    state.flags.cabinet = true;
+    sfx.unlock();
+    give("oilCan",
+      "Power hums, the lock clicks green, and inside sits a full <span class='got'>Oil Can</span>. " +
+      "The curator's finest vintage.");
+  },
+  greatClock() {
+    if (state.flags.wound) {
+      say("The great clock ticks like a drum at a parade. Every clock in the vault " +
+          "has joined in. It is, frankly, showing off.");
+    } else if (state.flags.gearInstalled && state.flags.oiled) {
+      say("Gear seated, movement gleaming with oil. The great clock needs only " +
+          "one thing now: <span class='clue'>winding</span>.");
+    } else {
+      say("The great Meridian clock, dated <span class='clue'>1847</span>, stands silent. " +
+          "Its movement is open, a gear is missing, and the rest looks bone dry.");
+    }
+  },
+  movement() {
+    if (!state.flags.gearInstalled) {
+      if (!has("brassGear")) {
+        say("An empty axle gapes in the movement, gear-shaped. The missing " +
+            "<span class='clue'>Brass Gear</span> is displayed somewhere under glass.");
+        return;
+      }
+      take("brassGear");
+      state.flags.gearInstalled = true;
+      sfx.unlock();
+      say("The Brass Gear slides onto its axle with a deep, happy <i>thunk</i>. " +
+          "<span class='got'>Gear fitted!</span> But the teeth are dry as old bones…");
+      renderAll();
+      return;
+    }
+    if (!state.flags.oiled) {
+      if (!has("oilCan")) {
+        say("The fitted gear grinds dryly when you nudge it. It needs " +
+            "<span class='clue'>clock oil</span> before any winding.");
+        return;
+      }
+      take("oilCan");
+      state.flags.oiled = true;
+      sfx.pick();
+      say("Three careful drops, and the movement gleams. <span class='got'>Oiled!</span> " +
+          "Now — the Winding Key, on the winding square.");
+      renderAll();
+      return;
+    }
+    say("Gear fitted, movement oiled, teeth gleaming. Only winding remains.");
+  },
+  windClock() {
+    if (state.flags.wound) {
+      say("Fully wound and striking proud. No more winding needed, guard.");
+      return;
+    }
+    const missing = [];
+    if (!state.flags.gearInstalled) missing.push("its Brass Gear fitted");
+    if (!state.flags.oiled) missing.push("its movement oiled");
+    if (!has("windingKey")) missing.push("a Winding Key");
+    if (missing.length) {
+      sfx.fail();
+      say("You could wind it — if it had " + missing.join(", and ") +
+          ". The curator's note by the side clocks may help.");
+      return;
+    }
+    state.flags.wound = true;
+    sfx.strike();
+    say("The Winding Key turns… the pendulum swings… and the great clock " +
+        "<span class='got'>STRIKES!</span> Somewhere beside it, iron clinks " +
+        "against a hook. The Iron Key has dropped!");
+    renderAll();
+  },
+  keyHook() {
+    if (has("ironKey") || state.escaped) {
+      say("The hook is empty. Its key is in your satchel, where it belongs.");
+      return;
+    }
+    if (!state.flags.wound) {
+      say("An empty iron hook, labelled in brass: <i>FRONT DOOR</i>. The key only " +
+          "drops when the great clock strikes. Curators and their mechanisms…");
+      return;
+    }
+    give("ironKey",
+      "There it hangs, still swinging: the <span class='got'>Iron Key!</span> " +
+      "Gallery. Front door. Dawn. Go!");
+  },
+  vaultNote() {
+    say("The curator's note: <i>“To release the front-door key — " +
+        "<span class='clue'>fit the gear, oil the movement, then wind</span>. " +
+        "In that order, or not at all.”</i>");
+  },
+};
+document.querySelectorAll(".hotspot").forEach((h) => {
+  h.addEventListener("click", () => {
+    state.moves++;
+    ACTIONS[h.dataset.act]();
+    renderAll();
+  });
+});
+document.querySelectorAll("nav.rooms button").forEach((b) => {
+  b.addEventListener("click", () => goRoom(b.dataset.room));
+});
+
+/* ---------- season tomes puzzle ---------- */
+const TOME_ORDER = ["spring", "summer", "autumn", "winter"];
+const TOME_SHELF = [
+  { id: "winter", label: "Winter", icon: "❄ snow" },
+  { id: "spring", label: "Spring", icon: "✿ bloom" },
+  { id: "autumn", label: "Autumn", icon: "🍂 fall" },
+  { id: "summer", label: "Summer", icon: "☀ sun" },
+];
+function renderTomes() {
+  const row = $("tomeRow");
+  row.innerHTML = "";
+  for (const tome of TOME_SHELF) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "tome " + tome.id +
+      (state.tomeProgress.includes(tome.id) ? " picked" : "");
+    b.innerHTML = tome.label + "<small>" + tome.icon + "</small>";
+    b.addEventListener("click", () => pressTome(tome.id, b));
+    row.appendChild(b);
+  }
+}
+function pressTome(id, btn) {
+  const expected = TOME_ORDER[state.tomeProgress.length];
+  if (id !== expected) {
+    state.tomeProgress = [];
+    sfx.fail();
+    btn.classList.add("shake");
+    $("tomeStatus").textContent =
+      "A dull thunk — wrong season. The rack resets. Begin the year again…";
+    setTimeout(renderTomes, 380);
+    return;
+  }
+  state.tomeProgress.push(id);
+  tone(440 + state.tomeProgress.length * 110, 0, 0.35, "triangle");
+  renderTomes();
+  if (state.tomeProgress.length < TOME_ORDER.length) {
+    $("tomeStatus").textContent =
+      "Click… " + state.tomeProgress.length + " of 4 shelved true. The year turns…";
+    return;
+  }
+  state.flags.tomes = true;
+  closeOverlay("tomesOverlay");
+  give("windingKey",
+    "Spring, Summer, Autumn, Winter — the rack sighs open and a niche reveals the " +
+    "<span class='got'>Winding Key!</span> The great clock just got closer.");
+}
+
+/* ---------- code drawer puzzle (1847 = 1819 + 28) ---------- */
+function renderCode() {
+  $("codeDisplay").textContent = (state.code + "____").slice(0, 4);
+}
+(function buildKeypad() {
+  const pad = $("keypad");
+  for (const d of ["1","2","3","4","5","6","7","8","9","0"]) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = d;
+    b.addEventListener("click", () => {
+      if (state.code.length < 4) {
+        state.code += d;
+        tone(520 + Number(d) * 30, 0, 0.12, "triangle", 0.08);
+        renderCode();
+      }
+    });
+    pad.appendChild(b);
+  }
+})();
+$("codeClear").addEventListener("click", () => { state.code = ""; renderCode(); });
+$("codeTry").addEventListener("click", () => {
+  if (state.code === "1847") {
+    state.flags.drawer = true;
+    closeOverlay("drawerOverlay");
+    sfx.unlock();
+    give("screwdriver",
+      "1847 — born 1819, turned 28, opened the museum. The drawer springs open: " +
+      "a <span class='got'>Screwdriver!</span> Screwed-shut things, beware.");
+  } else {
+    sfx.fail();
+    $("codeDisplay").classList.add("shake");
+    setTimeout(() => $("codeDisplay").classList.remove("shake"), 400);
+    say("The drawer rattles and refuses. Four digits, one meaningful year. " +
+        "Check the portrait and the letter, then try again.");
+    state.code = "";
+    renderCode();
+  }
+});
+
+/* ---------- chime bells puzzle (repeat 5 notes) ---------- */
+const BELLS = [
+  { name: "Do", icon: "🔔", freq: 523 },
+  { name: "Mi", icon: "🛎️", freq: 659 },
+  { name: "Sol", icon: "🔔", freq: 784 },
+  { name: "La", icon: "🛎️", freq: 880 },
+];
+const BELL_SEQUENCE = [1, 3, 0, 2, 1];
+let bellPlaying = false;
+(function buildBells() {
+  const row = $("bellRow");
+  BELLS.forEach((bell, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "bell";
+    b.id = "bell-" + i;
+    b.innerHTML = '<span class="ico">' + bell.icon + "</span>" + bell.name;
+    b.addEventListener("click", () => pressBell(i));
+    row.appendChild(b);
+  });
+})();
+function ringBell(i, delayMs = 0) {
+  setTimeout(() => {
+    tone(BELLS[i].freq, 0, 0.8);
+    const el = $("bell-" + i);
+    el.classList.add("ringing");
+    setTimeout(() => el.classList.remove("ringing"), 420);
+  }, delayMs);
+}
+$("bellPlay").addEventListener("click", () => {
+  if (bellPlaying) return;
+  bellPlaying = true;
+  state.bellProgress = [];
+  $("bellStatus").textContent = "Listen… five notes.";
+  BELL_SEQUENCE.forEach((note, i) => ringBell(note, 350 + i * 620));
+  setTimeout(() => {
+    bellPlaying = false;
+    $("bellStatus").textContent = "Now ring it back, note for note.";
+  }, 350 + BELL_SEQUENCE.length * 620);
+});
+function pressBell(i) {
+  if (bellPlaying) return;
+  ringBell(i);
+  const expected = BELL_SEQUENCE[state.bellProgress.length];
+  if (i !== expected) {
+    state.bellProgress = [];
+    sfx.fail();
+    $("bellStatus").textContent =
+      "A sour clang — wrong note. The lock resets. Play the chime and try again.";
+    return;
+  }
+  state.bellProgress.push(i);
+  if (state.bellProgress.length < BELL_SEQUENCE.length) {
+    $("bellStatus").textContent =
+      "True so far: " + state.bellProgress.length + " of 5 notes…";
+    return;
+  }
+  state.flags.power = true;
+  closeOverlay("bellsOverlay");
+  sfx.strike();
+  say("Five true notes — and the museum <span class='got'>wakes up!</span> Lights hum, " +
+      "the cabinet lock blinks green, and the Clock Vault door sighs open. " +
+      "<span class='got'>Power restored!</span>");
+  renderAll();
+}
+
+/* ---------- HUD buttons ---------- */
+$("hintBtn").addEventListener("click", () => {
+  const next = nextObjective();
+  if (!next) { say("You are out, guard. No hint can improve on dawn."); return; }
+  state.hints++;
+  tone(880, 0, 0.25, "triangle", 0.1);
+  say("💡 <b>Hint:</b> " + next.hint);
+  renderAll();
+});
+$("journalBtn").addEventListener("click", () => {
+  const clues = [];
+  if (state.flags.portraitSeen) clues.push("Portrait plaque: Elias Meridian, 1819–1891.");
+  if (state.flags.letterSeen) clues.push("His letter: he turned 28 the year the museum opened.");
+  if (state.flags.portraitSeen && state.flags.letterSeen && !state.flags.drawer) {
+    clues.push("1819 + 28 = 1847 — try that on the code drawer.");
+  }
+  $("journalClues").innerHTML = clues.length
+    ? "<b>Clues gathered:</b><br>" + clues.join("<br>")
+    : "No clues yet — read the portrait and the letter in the Gallery.";
+  $("journalList").innerHTML = OBJECTIVES.map((o) =>
+    '<li class="' + (o.done() ? "done" : "todo") + '">' +
+    (o.done() ? "✓ " : "○ ") + o.label + "</li>").join("");
+  openOverlay("journalOverlay");
+});
+$("soundBtn").addEventListener("click", () => {
+  state.sound = !state.sound;
+  $("soundBtn").textContent = state.sound ? "🔔 Sound on" : "🔕 Sound off";
+  $("soundBtn").setAttribute("aria-pressed", state.sound ? "true" : "false");
+  if (state.sound) sfx.pick();
+});
+$("combineBtn").addEventListener("click", combine);
+$("examineBtn").addEventListener("click", () => {
+  if (!state.selected) {
+    say("Select something in your satchel first, and I shall examine it like a curator.");
+    return;
+  }
+  const item = ITEMS[state.selected];
+  say("<b>" + item.icon + " " + item.name + ".</b> " + item.about);
+});
+function restart() { location.search = ""; location.reload(); }
+$("restartBtn").addEventListener("click", restart);
+$("againBtn").addEventListener("click", restart);
+$("startBtn").addEventListener("click", () => {
+  closeOverlay("introOverlay");
+  state.started = true;
+  sfx.pick();
+  say("Locked in. The front door wants its Iron Key, the vault clock is silent, " +
+      "and the Gallery is full of hiding places. <b>Start searching, guard.</b>");
+  renderAll();
+});
+
+/* ---------- screenshot scenes (?shot=gallery|workshop|vault|win) ---------- */
+function applyShot(shot) {
+  state.started = true;
+  closeOverlay("introOverlay");
+  if (shot === "gallery") {
+    state.elapsed = 42;
+    say("Locked in. The front door wants its Iron Key, the vault clock is silent, " +
+        "and the Gallery is full of hiding places. <b>Start searching, guard.</b>");
+  } else if (shot === "workshop") {
+    state.elapsed = 214;
+    state.flags.rug = state.flags.tomes = state.flags.drawer = true;
+    state.flags.workshopUnlocked = state.flags.wire = true;
+    state.inventory = ["brassKey", "windingKey", "screwdriver", "copperWire"];
+    state.room = "workshop";
+    $("caption").innerHTML = CAPTIONS.workshop;
+    say("Copper Wire in the satchel. The red toolbox is screwed shut — " +
+        "and your Screwdriver has opinions about that.");
+  } else if (shot === "vault") {
+    state.elapsed = 386;
+    Object.assign(state.flags, {
+      rug: true, tomes: true, drawer: true, workshopUnlocked: true,
+      wire: true, toolbox: true, combined: true, grate: true,
+      display: true, power: true, cabinet: true,
+    });
+    state.inventory = ["brassKey", "windingKey", "screwdriver", "steelKey", "brassGear", "oilCan"];
+    state.room = "vault";
+    $("caption").innerHTML = CAPTIONS.vault;
+    say("Power restored, gear and oil in hand. The great clock waits: " +
+        "<b>fit the gear, oil the movement, then wind.</b>");
+  } else if (shot === "win") {
+    state.elapsed = 431;
+    state.hints = 1;
+    state.moves = 38;
+    Object.keys(state.flags).forEach((k) => { state.flags[k] = true; });
+    state.inventory = ["brassKey", "windingKey", "screwdriver", "steelKey", "ironKey"];
+    say("The <b>Iron Key</b> slides home. One turn, two — <span class='got'>the front door opens!</span>");
+    win();
+    return;
+  }
+  $("timer").textContent = fmt(state.elapsed);
+  renderAll();
+}
+
+const shot = new URLSearchParams(location.search).get("shot");
+if (shot) {
+  applyShot(shot);
+} else {
+  say("The museum is dark, the doors are locked, and dawn is a long way off. " +
+      "Press start when you are ready, guard.");
+  renderAll();
+}
+window.__lockup = state;
+window.__lockupActions = ACTIONS;
+window.__lockupGoRoom = goRoom;
+</script>
+</body>
+</html>
